@@ -14,8 +14,44 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    ============================================================================ */
 
 const ASSETS = {
-  overlayHorizontal: './assets/overlays/viewport-horizontal.webp',
-  overlayVertical: './assets/overlays/viewport-vertical.webp',
+  overlayHorizontal: './assets/overlays/viewport-horizontal-2.webp',
+  overlayVertical: './assets/overlays/viewport-vertical-2.webp',
+  starryskyHorizontal: './assets/overlays/starrysky_horizontal.webp',
+  starryskyVertical: './assets/overlays/starrysky_vertical.webp',
+  charBodyHorizontal: './assets/overlays/hchr_body.webp',
+  charBodyVertical: './assets/overlays/vchr_body.webp',
+  charHandRHorizontal: {
+    idle: './assets/overlays/hchr_handr/hchr_handr_idle.png',
+    a: './assets/overlays/hchr_handr/hchr_handr_a.webp',
+    b: './assets/overlays/hchr_handr/hchr_handr_b.webp'
+  },
+  charHandLHorizontal: {
+    center: './assets/overlays/hchr_handl/hchr_handl_center.png',
+    up: './assets/overlays/hchr_handl/hchr_handl_up.png',
+    diag_ru: './assets/overlays/hchr_handl/hchr_handl_diag_ru.png',
+    right: './assets/overlays/hchr_handl/hchr_handl_right.png',
+    diag_rd: './assets/overlays/hchr_handl/hchr_handl_diag_rd.png',
+    down: './assets/overlays/hchr_handl/hchr_handl_down.png',
+    diag_ld: './assets/overlays/hchr_handl/hchr_handl_diag_ld.png',
+    left: './assets/overlays/hchr_handl/hchr_handl_left.png',
+    diag_lu: './assets/overlays/hchr_handl/hchr_handl_diag_lu.png'
+  },
+  charHandRVertical: {
+    idle: './assets/overlays/vchr_handr/vchr_handr_idle.png',
+    a: './assets/overlays/vchr_handr/vchr_handr_a.webp',
+    b: './assets/overlays/vchr_handr/vchr_handr_b.webp'
+  },
+  charHandLVertical: {
+    center: './assets/overlays/vchr_handl/vchr_handl_center.png',
+    up: './assets/overlays/vchr_handl/vchr_handl_up.png',
+    diag_ru: './assets/overlays/vchr_handl/vchr_handl_diag_ru.png',
+    right: './assets/overlays/vchr_handl/vchr_handl_right.png',
+    diag_rd: './assets/overlays/vchr_handl/vchr_handl_diag_rd.png',
+    down: './assets/overlays/vchr_handl/vchr_handl_down.png',
+    diag_ld: './assets/overlays/vchr_handl/vchr_handl_diag_ld.png',
+    left: './assets/overlays/vchr_handl/vchr_handl_left.png',
+    diag_lu: './assets/overlays/vchr_handl/vchr_handl_diag_lu.png'
+  },
   introGif: './assets/intro/bienvenidos.gif',
   gamesCover: './assets/juegos/mazescape_icon.png',
   bioGif: './assets/biografia/heading.gif',
@@ -31,7 +67,6 @@ const PLANETS = [
     id: 'planeta-introduccion',
     section: 'Introduccion',
     name: 'Introducción',
-    subtitle: 'Bienvenida & Visión del Portafolio',
     color: '#D8C39D',
     radius: 0.72,
     screenX: 0.4948,
@@ -40,28 +75,26 @@ const PLANETS = [
     verticalScreenY: 0.4953,
     hasRings: true,
     chapterNumber: 1,
-    modelUrl: 'https://static.wixstatic.com/3d/06361e_968472237ff14ce49099d980a5fb9467.glb'
+    modelUrl: './assets/models/saturn.glb'
   },
   {
     id: 'planeta-juegos',
     section: 'Juegos',
     name: 'Juegos',
-    subtitle: 'Experiencias Interactivas & Videojuegos',
     color: '#4A90E2',
     radius: 0.66,
     screenX: 0.7258,
     screenY: 0.3199,
     verticalScreenX: 0.6894,
     verticalScreenY: 0.3302,
-    hasRings: false,
+    hasRings: true,
     chapterNumber: 2,
-    modelUrl: 'https://static.wixstatic.com/3d/06361e_04dd2853553440ca9c08d03ef60aa335.glb'
+    modelUrl: './assets/models/earth.glb'
   },
   {
     id: 'planeta-galeria',
     section: 'Galeria',
     name: 'Galería',
-    subtitle: 'Archivo Visual & Exhibición Espacial',
     color: '#A0A0A0',
     radius: 0.63,
     screenX: 0.2529,
@@ -70,13 +103,12 @@ const PLANETS = [
     verticalScreenY: 0.2104,
     hasRings: false,
     chapterNumber: 3,
-    modelUrl: 'https://static.wixstatic.com/3d/06361e_edab7517a8a94eb0a249f502dd4b21f2.glb'
+    modelUrl: './assets/models/moon.glb'
   },
   {
     id: 'planeta-biografia',
     section: 'Biografia',
     name: 'Biografía',
-    subtitle: 'Arte Digital, Diseño 3D & UI · Spatialgineers',
     color: '#41729F',
     radius: 0.65,
     screenX: 0.2529,
@@ -85,13 +117,12 @@ const PLANETS = [
     verticalScreenY: 0.7823,
     hasRings: false,
     chapterNumber: 4,
-    modelUrl: 'https://static.wixstatic.com/3d/06361e_b60eb5038a9044b99242a9ab67d77c11.glb'
+    modelUrl: './assets/models/neptune.glb'
   },
   {
     id: 'planeta-contactos',
     section: 'Contactos',
     name: 'Contactos',
-    subtitle: 'Mensaje Directo & Redes Sociales',
     color: '#E06D53',
     radius: 0.68,
     screenX: 0.7294,
@@ -100,7 +131,7 @@ const PLANETS = [
     verticalScreenY: 0.6688,
     hasRings: false,
     chapterNumber: 5,
-    modelUrl: 'https://static.wixstatic.com/3d/06361e_eccac59d52044676884a981e435e7c7d.glb'
+    modelUrl: './assets/models/mars.glb'
   }
 ];
 
@@ -349,10 +380,13 @@ const state = {
   activeGalleryFilter: GALLERY_FILTER_ALL,
   activeArtwork: null,
   viewport: getViewportFlags(),
-  overlayModeKey: ''
+  overlayModeKey: '',
+  handLDir: 'center'
 };
 
 const dom = {
+  starryskyOverlay: document.getElementById('starrysky-overlay'),
+  activeSkyImg: null,
   canvasContainer: document.getElementById('space-canvas'),
   crtOverlay: document.getElementById('crt-overlay'),
   drawer: document.getElementById('planet-drawer'),
@@ -370,11 +404,308 @@ const dom = {
 };
 
 const planetTabButtons = new Map();
+const handLLayers = new Map();
+const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ============================================================================
-   5. RENDERIZADOR DE OVERLAY ANIMADO WEBP Y PAREDES CONTINUAS
+   5. RENDERIZADOR DE OVERLAY ANIMADO WEBP, SPRITES HCHR Y PAREDES CONTINUAS
    Evita reconstruir el <img> animado al abrir/cerrar planetas para no reiniciar frames.
    ============================================================================ */
+
+function setHandLDirection(dir) {
+  const nextDir = ASSETS.charHandLHorizontal[dir] ? dir : 'center';
+  if (state.handLDir === nextDir && handLLayers.size > 0) {
+    return;
+  }
+  state.handLDir = nextDir;
+  handLLayers.forEach((img, key) => {
+    img.classList.toggle('is-active', key === nextDir);
+  });
+}
+
+function createHandRController() {
+  const DEFAULT_FRAME_MS = 100;
+  const FALLBACK_CYCLE_MS = 400;
+  const CONFIGS = {
+    horizontal: {
+      width: 2880,
+      height: 1080,
+      cropX: 880,
+      cropY: 920,
+      cropW: 400,
+      cropH: 160,
+      assets: ASSETS.charHandRHorizontal
+    },
+    vertical: {
+      width: 1920,
+      height: 1920,
+      cropX: 460,
+      cropY: 1760,
+      cropW: 400,
+      cropH: 160,
+      assets: ASSETS.charHandRVertical
+    }
+  };
+
+  const cache = {
+    horizontal: {
+      a: { blob: null, frames: null },
+      b: { blob: null, frames: null }
+    },
+    vertical: {
+      a: { blob: null, frames: null },
+      b: { blob: null, frames: null }
+    }
+  };
+
+  let activeVariant = 'horizontal';
+  let idleImg = null;
+  let actionEl = null;
+  let actionCtx = null;
+  let isPlaying = false;
+  let playToken = 0;
+  let frameTimer = 0;
+  let activeFallbackBlobUrl = '';
+
+  const showIdle = () => {
+    isPlaying = false;
+    if (idleImg) idleImg.classList.add('is-active');
+    if (actionEl) actionEl.classList.remove('is-active');
+    if (actionCtx && actionEl) {
+      actionCtx.clearRect(0, 0, actionEl.width, actionEl.height);
+    }
+  };
+
+  const reset = () => {
+    playToken += 1;
+    clearTimeout(frameTimer);
+    frameTimer = 0;
+    showIdle();
+  };
+
+  const preloadAction = async (variant, key) => {
+    const cfg = CONFIGS[variant];
+    const url = cfg?.assets?.[key];
+    if (!url) return;
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const blob = await response.blob();
+      cache[variant][key].blob = blob;
+
+      if (!('ImageDecoder' in window)) return;
+
+      const data = await blob.arrayBuffer();
+      const decoder = new window.ImageDecoder({
+        data,
+        type: 'image/webp',
+        preferAnimation: true
+      });
+      await decoder.tracks.ready;
+
+      const track = decoder.tracks.selectedTrack;
+      const frameCount = Math.max(1, track?.frameCount || 1);
+      const frames = [];
+
+      for (let i = 0; i < frameCount; i += 1) {
+        const decoded = await decoder.decode({ frameIndex: i, completeFramesOnly: true });
+        const videoFrame = decoded.image;
+        const bitmap = await createImageBitmap(
+          videoFrame,
+          cfg.cropX,
+          cfg.cropY,
+          cfg.cropW,
+          cfg.cropH
+        );
+        const durationMs = Math.max(
+          20,
+          Math.round((videoFrame.duration || DEFAULT_FRAME_MS * 1000) / 1000)
+        );
+        videoFrame.close();
+        frames.push({ bitmap, durationMs });
+      }
+
+      decoder.close();
+      cache[variant][key].frames = frames;
+    } catch {
+      // Mantiene respaldo automático con <img> si ImageDecoder no está disponible
+    }
+  };
+
+  preloadAction('horizontal', 'a');
+  preloadAction('horizontal', 'b');
+  preloadAction('vertical', 'a');
+  preloadAction('vertical', 'b');
+
+  reducedMotionMq.addEventListener('change', () => {
+    if (reducedMotionMq.matches) {
+      reset();
+    }
+  });
+
+  const getSize = (variant) => {
+    const cfg = CONFIGS[variant] || CONFIGS.horizontal;
+    return { width: cfg.width, height: cfg.height };
+  };
+
+  const bindElements = (variant, nextIdleImg, nextActionEl) => {
+    activeVariant = variant === 'vertical' ? 'vertical' : 'horizontal';
+    idleImg = nextIdleImg;
+    actionEl = nextActionEl;
+    actionCtx =
+      nextActionEl instanceof HTMLCanvasElement
+        ? nextActionEl.getContext('2d')
+        : null;
+    if (actionCtx) {
+      actionCtx.imageSmoothingEnabled = false;
+    }
+    if (!isPlaying) {
+      showIdle();
+    }
+  };
+
+  const clearBindings = () => {
+    idleImg = null;
+    actionEl = null;
+    actionCtx = null;
+  };
+
+  const play = (key) => {
+    const variant = state.viewport.isVertical ? 'vertical' : 'horizontal';
+    const cfg = CONFIGS[variant];
+    if (
+      (key !== 'a' && key !== 'b') ||
+      activeVariant !== variant ||
+      reducedMotionMq.matches ||
+      !actionEl ||
+      !idleImg
+    ) {
+      return;
+    }
+
+    const token = ++playToken;
+    clearTimeout(frameTimer);
+    frameTimer = 0;
+    isPlaying = true;
+
+    const entry = cache[variant][key];
+    if (actionCtx && entry.frames && entry.frames.length > 0) {
+      idleImg.classList.remove('is-active');
+      actionEl.classList.add('is-active');
+
+      const renderStep = (index) => {
+        if (token !== playToken || !actionCtx || activeVariant !== variant) return;
+        const frame = entry.frames[index];
+        actionCtx.clearRect(cfg.cropX, cfg.cropY, cfg.cropW, cfg.cropH);
+        actionCtx.drawImage(frame.bitmap, cfg.cropX, cfg.cropY);
+
+        frameTimer = window.setTimeout(() => {
+          if (token !== playToken) return;
+          if (index + 1 < entry.frames.length) {
+            renderStep(index + 1);
+          } else {
+            showIdle();
+          }
+        }, frame.durationMs);
+      };
+
+      renderStep(0);
+      return;
+    }
+
+    if (actionEl instanceof HTMLImageElement) {
+      if (activeFallbackBlobUrl) {
+        URL.revokeObjectURL(activeFallbackBlobUrl);
+        activeFallbackBlobUrl = '';
+      }
+      if (entry.blob) {
+        activeFallbackBlobUrl = URL.createObjectURL(entry.blob);
+        actionEl.src = activeFallbackBlobUrl;
+      } else {
+        actionEl.src = cfg.assets[key];
+      }
+      idleImg.classList.remove('is-active');
+      actionEl.classList.add('is-active');
+      frameTimer = window.setTimeout(() => {
+        if (token !== playToken) return;
+        showIdle();
+      }, FALLBACK_CYCLE_MS);
+    }
+  };
+
+  return {
+    getSize,
+    bindElements,
+    clearBindings,
+    play,
+    reset
+  };
+}
+
+const handRController = createHandRController();
+
+function createOverlayImg(src, className, decoding = 'async') {
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.draggable = false;
+  img.decoding = decoding;
+  img.className = className;
+  return img;
+}
+
+function buildOverlayFrame(variant) {
+  const isVertical = variant === 'vertical';
+  const baseSrc = isVertical ? ASSETS.overlayVertical : ASSETS.overlayHorizontal;
+  const bodySrc = isVertical ? ASSETS.charBodyVertical : ASSETS.charBodyHorizontal;
+  const handLAssets = isVertical ? ASSETS.charHandLVertical : ASSETS.charHandLHorizontal;
+  const handRAssets = isVertical ? ASSETS.charHandRVertical : ASSETS.charHandRHorizontal;
+  const frameSize = handRController.getSize(variant);
+
+  const frame = document.createElement('div');
+  frame.className = 'crt-frame';
+
+  const baseImg = createOverlayImg(baseSrc, 'crt-overlay-img', 'async');
+  frame.appendChild(baseImg);
+
+  Object.entries(handLAssets).forEach(([dir, src]) => {
+    const handLImg = createOverlayImg(
+      src,
+      `crt-overlay-layer crt-handl-layer${dir === state.handLDir ? ' is-active' : ''}`,
+      'sync'
+    );
+    handLLayers.set(dir, handLImg);
+    frame.appendChild(handLImg);
+  });
+
+  const handRIdleImg = createOverlayImg(
+    handRAssets.idle,
+    'crt-overlay-layer crt-handr-idle is-active',
+    'sync'
+  );
+
+  let handRActionEl;
+  if ('ImageDecoder' in window) {
+    handRActionEl = document.createElement('canvas');
+    handRActionEl.width = frameSize.width;
+    handRActionEl.height = frameSize.height;
+    handRActionEl.className = 'crt-overlay-layer crt-handr-action';
+  } else {
+    handRActionEl = createOverlayImg(
+      handRAssets.a,
+      'crt-overlay-layer crt-handr-action',
+      'sync'
+    );
+  }
+
+  handRController.bindElements(variant, handRIdleImg, handRActionEl);
+
+  const bodyImg = createOverlayImg(bodySrc, 'crt-overlay-layer', 'async');
+  frame.append(handRIdleImg, handRActionEl, bodyImg);
+
+  return frame;
+}
 
 function renderOverlay() {
   const { isVertical, isMobileOnly, isTabletLandscape } = state.viewport;
@@ -389,45 +720,98 @@ function renderOverlay() {
 
   if (state.overlayModeKey !== modeKey) {
     state.overlayModeKey = modeKey;
+    handLLayers.clear();
+    handRController.clearBindings();
     dom.crtOverlay.innerHTML = '';
+    if (dom.starryskyOverlay) {
+      dom.starryskyOverlay.innerHTML = '';
+      dom.activeSkyImg = null;
+    }
 
     if (shouldCenterTabletLandscape) {
+      if (dom.starryskyOverlay) {
+        const skyTrack = document.createElement('div');
+        skyTrack.className = 'crt-track-centered';
+
+        const leftSpacer = document.createElement('div');
+        leftSpacer.className = 'sky-spacer-left-tablet';
+
+        const skyImg = createOverlayImg(
+          ASSETS.starryskyHorizontal,
+          'crt-overlay-img sky-overlay-img',
+          'async'
+        );
+        dom.activeSkyImg = skyImg;
+        skyTrack.append(leftSpacer, skyImg);
+        dom.starryskyOverlay.appendChild(skyTrack);
+      }
+
       const track = document.createElement('div');
       track.className = 'crt-track-centered';
 
       const leftWall = document.createElement('div');
       leftWall.className = 'crt-wall-left-tablet';
 
-      const img = document.createElement('img');
-      img.src = ASSETS.overlayHorizontal;
-      img.alt = '';
-      img.draggable = false;
-      img.decoding = 'async';
-      img.className = 'crt-overlay-img';
+      const frame = buildOverlayFrame('horizontal');
 
       const rightWall = document.createElement('div');
       rightWall.className = 'crt-wall-right-tablet crt-wall-right--horizontal';
 
-      track.append(leftWall, img, rightWall);
+      track.append(leftWall, frame, rightWall);
       dom.crtOverlay.appendChild(track);
-    } else {
+    } else if (isVertical) {
+      if (dom.starryskyOverlay) {
+        const skyTrack = document.createElement('div');
+        skyTrack.className = 'crt-track';
+        skyTrack.id = 'sky-track-active';
+
+        const skyImg = createOverlayImg(
+          ASSETS.starryskyVertical,
+          'crt-overlay-img sky-overlay-img',
+          'async'
+        );
+        dom.activeSkyImg = skyImg;
+        skyTrack.appendChild(skyImg);
+        dom.starryskyOverlay.appendChild(skyTrack);
+      }
+
       const track = document.createElement('div');
       track.className = 'crt-track';
       track.id = 'crt-track-active';
 
-      const img = document.createElement('img');
-      img.src = isVertical ? ASSETS.overlayVertical : ASSETS.overlayHorizontal;
-      img.alt = '';
-      img.draggable = false;
-      img.decoding = 'async';
-      img.className = 'crt-overlay-img';
+      const frame = buildOverlayFrame('vertical');
 
       const rightWall = document.createElement('div');
-      rightWall.className = isVertical
-        ? 'crt-wall-right crt-wall-right--vertical'
-        : 'crt-wall-right crt-wall-right--horizontal';
+      rightWall.className = 'crt-wall-right crt-wall-right--vertical';
 
-      track.append(img, rightWall);
+      track.append(frame, rightWall);
+      dom.crtOverlay.appendChild(track);
+    } else {
+      if (dom.starryskyOverlay) {
+        const skyTrack = document.createElement('div');
+        skyTrack.className = 'crt-track';
+        skyTrack.id = 'sky-track-active';
+
+        const skyImg = createOverlayImg(
+          ASSETS.starryskyHorizontal,
+          'crt-overlay-img sky-overlay-img',
+          'async'
+        );
+        dom.activeSkyImg = skyImg;
+        skyTrack.appendChild(skyImg);
+        dom.starryskyOverlay.appendChild(skyTrack);
+      }
+
+      const track = document.createElement('div');
+      track.className = 'crt-track';
+      track.id = 'crt-track-active';
+
+      const frame = buildOverlayFrame('horizontal');
+
+      const rightWall = document.createElement('div');
+      rightWall.className = 'crt-wall-right crt-wall-right--horizontal';
+
+      track.append(frame, rightWall);
       dom.crtOverlay.appendChild(track);
     }
   }
@@ -435,6 +819,11 @@ function renderOverlay() {
   const activeTrack = document.getElementById('crt-track-active');
   if (activeTrack) {
     activeTrack.classList.toggle('is-shifted', shouldShiftMobile);
+  }
+
+  const activeSkyTrack = document.getElementById('sky-track-active');
+  if (activeSkyTrack) {
+    activeSkyTrack.classList.toggle('is-shifted', shouldShiftMobile);
   }
 }
 
@@ -660,7 +1049,10 @@ function renderJuegosContent(container) {
   cta.rel = 'noopener noreferrer';
   cta.className = 'primary-cta primary-cta--games';
   cta.textContent = copy.ctaLabel;
-  cta.addEventListener('click', () => audioFX.playClick());
+  cta.addEventListener('click', () => {
+    audioFX.playClick();
+    handRController.play('a');
+  });
 
   wrapper.append(h3, coverWrap, p, cta);
   container.appendChild(wrapper);
@@ -752,7 +1144,10 @@ function renderContactosContent(container) {
   igLink.rel = 'noopener noreferrer';
   igLink.className = 'primary-cta';
   igLink.textContent = copy.instagramHandle;
-  igLink.addEventListener('click', () => audioFX.playClick());
+  igLink.addEventListener('click', () => {
+    audioFX.playClick();
+    handRController.play('a');
+  });
 
   igItem.append(igLabel, igLink);
   list.append(gmailItem, igItem);
@@ -801,6 +1196,7 @@ function renderGaleriaContent(container) {
       if (state.activeGalleryFilter === tab.id) return;
       state.activeGalleryFilter = tab.id;
       audioFX.playClick();
+      handRController.play('a');
       renderDrawerBody();
     });
     filterBar.appendChild(btn);
@@ -950,6 +1346,7 @@ function selectPlanet(planet) {
   const changed = state.selectedPlanet?.id !== planet.id;
   state.selectedPlanet = planet;
   audioFX.playPlanetResonance(planet.chapterNumber);
+  handRController.play('a');
   syncDrawerShell();
   if (changed) {
     renderDrawerBody();
@@ -962,6 +1359,7 @@ function clearPlanetSelection(playSound = false) {
   if (!state.selectedPlanet) return;
   state.selectedPlanet = null;
   if (playSound) audioFX.playClick();
+  handRController.play('b');
   syncDrawerShell();
 }
 
@@ -974,6 +1372,7 @@ function openLightbox(artwork) {
   dom.lightboxImage.alt = artwork.title;
   dom.lightbox.hidden = false;
   audioFX.playClick();
+  handRController.play('a');
 }
 
 function closeLightbox() {
@@ -982,6 +1381,7 @@ function closeLightbox() {
   dom.lightbox.hidden = true;
   dom.lightboxImage.removeAttribute('src');
   audioFX.playClick();
+  handRController.play('b');
 }
 
 /* ============================================================================
@@ -1005,9 +1405,9 @@ function initSpaceScene() {
 
   const { width, height } = getSafeDimensions();
 
-  // Escena y atmósfera espacial acogedora
+  // Escena y atmósfera espacial acogedora (fondo transparente para conservar #0A1128 y #starrysky-overlay)
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0A1128);
+  scene.background = null;
   scene.fog = new THREE.FogExp2(0x0A1128, 0.012);
 
   // Cámara de referencia fija (Home) + cámara animada en vivo
@@ -1031,13 +1431,23 @@ function initSpaceScene() {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
 
-  // Vectores pre-asignados fuera del bucle de animación (Zero-GC)
+  // Vectores y parámetros para zoom/paralaje sincronizado del cielo de fondo (Zero-GC)
+  const HOME_CAM_DIST = HOME_CAM_POS.distanceTo(HOME_LOOK_TARGET);
+  const SKY_ZOOM_PARALLAX = 0.45;
+  const SKY_PAN_PARALLAX = 0.70;
   const currentCamPos = HOME_CAM_POS.clone();
   const currentLookTarget = HOME_LOOK_TARGET.clone();
   const _desiredCamPos = HOME_CAM_POS.clone();
   const _desiredLookTarget = HOME_LOOK_TARGET.clone();
   const _axisWorldPos = new THREE.Vector3();
   const _camSpacePos = new THREE.Vector3();
+  let currentSkyOriginX = 50;
+  let currentSkyOriginY = 50;
+  let currentSkyPanX = 0;
+  let currentSkyPanY = 0;
+  let lastStyledSkyEl = null;
+  let lastSkyOriginStr = '';
+  let lastSkyScaleStr = '';
 
   // Detección de WebGL por software (SwiftShader / llvmpipe / WARP)
   const isSoftwareGl = (() => {
@@ -1059,15 +1469,15 @@ function initSpaceScene() {
   try {
     renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
-      alpha: false,
+      alpha: true,
       powerPreference: 'high-performance',
       depth: true
     });
   } catch {
-    renderer = new THREE.WebGLRenderer({ alpha: false });
+    renderer = new THREE.WebGLRenderer({ alpha: true });
   }
 
-  renderer.setClearColor(0x0A1128, 1);
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height, true);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1468,6 +1878,8 @@ function initSpaceScene() {
 
     // Encuadre cinematográfico hacia el planeta seleccionado
     const selectedItem = state.selectedPlanet ? planetById.get(state.selectedPlanet.id) : null;
+    let skyTargetPanX = 0;
+    let skyTargetPanY = 0;
 
     if (selectedItem) {
       selectedItem.group.updateMatrixWorld(true);
@@ -1580,6 +1992,25 @@ function initSpaceScene() {
         .addScaledVector(_homeUp, -ndcY * halfH);
 
       _desiredCamPos.copy(_desiredLookTarget).addScaledVector(_homeBack, zoomDist);
+
+      const frameWidth = isVertical ? vh * (1080 / 1920) : vh * (16 / 9);
+      const skyOffsetX = isVertical
+        ? isMobileOnly
+          ? -MOBILE_SELECTED_OVERLAY_SHIFT_PX * (vh / 1920)
+          : 0
+        : isTabletLandscape
+          ? vw * 0.5 - frameWidth * 0.5
+          : 0;
+      const homePlanetFracX = isVertical
+        ? selectedItem.planet.verticalScreenX
+        : selectedItem.planet.screenX;
+      const homePlanetFracY = isVertical
+        ? selectedItem.planet.verticalScreenY
+        : selectedItem.planet.screenY;
+      const framedPlanetFracX = (targetScreenX * vw - skyOffsetX) / Math.max(frameWidth, 1);
+
+      skyTargetPanX = (framedPlanetFracX - homePlanetFracX) * 100 * SKY_PAN_PARALLAX;
+      skyTargetPanY = (targetScreenY - homePlanetFracY) * 100 * SKY_PAN_PARALLAX;
     } else {
       _desiredCamPos.copy(HOME_CAM_POS);
       _desiredLookTarget.copy(HOME_LOOK_TARGET);
@@ -1595,6 +2026,87 @@ function initSpaceScene() {
 
     camera.position.copy(currentCamPos);
     camera.lookAt(currentLookTarget);
+
+    // Escala, posición y punto de origen del cielo estrellado sincronizados con la cámara
+    const skyImgEl = dom.activeSkyImg;
+    if (skyImgEl) {
+      if (skyImgEl !== lastStyledSkyEl) {
+        lastStyledSkyEl = skyImgEl;
+        lastSkyOriginStr = '';
+        lastSkyScaleStr = '';
+      }
+
+      if (reducedMotionMq.matches) {
+        if (lastSkyOriginStr !== '50% 50%') {
+          lastSkyOriginStr = '50% 50%';
+          skyImgEl.style.transformOrigin = lastSkyOriginStr;
+        }
+        if (lastSkyScaleStr !== 'translate3d(0%, 0%, 0) scale(1)') {
+          lastSkyScaleStr = 'translate3d(0%, 0%, 0) scale(1)';
+          skyImgEl.style.transform = lastSkyScaleStr;
+        }
+      } else {
+        const targetOriginX = selectedItem
+          ? (state.viewport.isVertical
+              ? selectedItem.planet.verticalScreenX
+              : selectedItem.planet.screenX) * 100
+          : 50;
+        const targetOriginY = selectedItem
+          ? (state.viewport.isVertical
+              ? selectedItem.planet.verticalScreenY
+              : selectedItem.planet.screenY) * 100
+          : 50;
+
+        currentSkyOriginX = THREE.MathUtils.damp(
+          currentSkyOriginX,
+          targetOriginX,
+          CAM_ZOOM_LAMBDA,
+          delta
+        );
+        currentSkyOriginY = THREE.MathUtils.damp(
+          currentSkyOriginY,
+          targetOriginY,
+          CAM_ZOOM_LAMBDA,
+          delta
+        );
+        currentSkyPanX = THREE.MathUtils.damp(
+          currentSkyPanX,
+          skyTargetPanX,
+          CAM_ZOOM_LAMBDA,
+          delta
+        );
+        currentSkyPanY = THREE.MathUtils.damp(
+          currentSkyPanY,
+          skyTargetPanY,
+          CAM_ZOOM_LAMBDA,
+          delta
+        );
+
+        const currentDist = Math.max(currentCamPos.distanceTo(currentLookTarget), 0.1);
+        const rawZoomRatio = HOME_CAM_DIST / currentDist;
+        const skyScale = Math.max(1, 1 + (rawZoomRatio - 1) * SKY_ZOOM_PARALLAX);
+
+        const overhangLeft = currentSkyOriginX * (skyScale - 1);
+        const overhangRight = (100 - currentSkyOriginX) * (skyScale - 1);
+        const overhangTop = currentSkyOriginY * (skyScale - 1);
+        const overhangBottom = (100 - currentSkyOriginY) * (skyScale - 1);
+
+        const clampedPanX = THREE.MathUtils.clamp(currentSkyPanX, -overhangRight, overhangLeft);
+        const clampedPanY = THREE.MathUtils.clamp(currentSkyPanY, -overhangBottom, overhangTop);
+
+        const originStr = `${currentSkyOriginX.toFixed(2)}% ${currentSkyOriginY.toFixed(2)}%`;
+        const transformStr = `translate3d(${clampedPanX.toFixed(2)}%, ${clampedPanY.toFixed(2)}%, 0) scale(${skyScale.toFixed(4)})`;
+
+        if (originStr !== lastSkyOriginStr) {
+          lastSkyOriginStr = originStr;
+          skyImgEl.style.transformOrigin = originStr;
+        }
+        if (transformStr !== lastSkyScaleStr) {
+          lastSkyScaleStr = transformStr;
+          skyImgEl.style.transform = transformStr;
+        }
+      }
+    }
 
     // Detección hover sobre planetas dentro del cristal CRT
     if (pointerInGlass && pointer.x > -2) {
@@ -1647,7 +2159,152 @@ function initSpaceScene() {
 }
 
 /* ============================================================================
-   8. EVENTOS GLOBALES, ATAJOS DE TECLADO Y ARRANQUE
+   8. CONTROL DIRECCIONAL DE HCHR_HANDL POR VELOCIDAD DE POINTERMOVE
+   ============================================================================ */
+
+function initHandLPointerTracking() {
+  const OCTANT_DIRECTIONS = {
+    '0': 'right',
+    '1': 'diag_rd',
+    '2': 'down',
+    '3': 'diag_ld',
+    '4': 'left',
+    '-4': 'left',
+    '-3': 'diag_lu',
+    '-2': 'up',
+    '-1': 'diag_ru'
+  };
+
+  let lastX = 0;
+  let lastY = 0;
+  let hasLast = false;
+  let vx = 0;
+  let vy = 0;
+  let activePointerId = null;
+  let idleTimer = 0;
+
+  const resetHandL = () => {
+    clearTimeout(idleTimer);
+    idleTimer = 0;
+    hasLast = false;
+    activePointerId = null;
+    vx = 0;
+    vy = 0;
+    setHandLDirection('center');
+  };
+
+  const scheduleCenterReturn = () => {
+    clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => {
+      vx = 0;
+      vy = 0;
+      setHandLDirection('center');
+    }, 50);
+  };
+
+  window.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (reducedMotionMq.matches) return;
+      if (
+        event.pointerType === 'touch' &&
+        event.target instanceof Element &&
+        event.target.closest('.drawer-body, .planet-tabs, .lightbox')
+      ) {
+        return;
+      }
+
+      activePointerId = event.pointerType === 'mouse' ? null : event.pointerId;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      hasLast = true;
+      vx = 0;
+      vy = 0;
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (reducedMotionMq.matches) {
+        if (state.handLDir !== 'center') {
+          resetHandL();
+        }
+        return;
+      }
+
+      if (event.pointerType === 'touch') {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('.drawer-body, .planet-tabs, .lightbox') &&
+          activePointerId === null
+        ) {
+          return;
+        }
+        if (activePointerId !== null && event.pointerId !== activePointerId) {
+          return;
+        }
+      }
+
+      if (!hasLast) {
+        lastX = event.clientX;
+        lastY = event.clientY;
+        hasLast = true;
+        return;
+      }
+
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+
+      if (Math.hypot(dx, dy) > 400) {
+        vx = 0;
+        vy = 0;
+        return;
+      }
+
+      vx = vx * 0.55 + dx * 0.45;
+      vy = vy * 0.55 + dy * 0.45;
+
+      const speed = Math.hypot(vx, vy);
+      const deadzone = event.pointerType === 'touch' ? 1.8 : 1.5;
+
+      if (speed >= deadzone) {
+        const deg = Math.atan2(vy, vx) * (180 / Math.PI);
+        const octant = String(Math.round(deg / 45));
+        const nextDir = OCTANT_DIRECTIONS[octant] || 'center';
+        setHandLDirection(nextDir);
+      }
+
+      scheduleCenterReturn();
+    },
+    { passive: true }
+  );
+
+  const handlePointerRelease = (event) => {
+    if (event.pointerType === 'mouse') return;
+    if (activePointerId === null || event.pointerId === activePointerId) {
+      resetHandL();
+    }
+  };
+
+  window.addEventListener('pointerup', handlePointerRelease, { passive: true });
+  window.addEventListener('pointercancel', handlePointerRelease, { passive: true });
+  window.addEventListener('blur', resetHandL);
+  document.addEventListener('mouseleave', resetHandL);
+  reducedMotionMq.addEventListener('change', () => {
+    if (reducedMotionMq.matches) {
+      resetHandL();
+    }
+  });
+
+  return { resetHandL };
+}
+
+/* ============================================================================
+   9. EVENTOS GLOBALES, ATAJOS DE TECLADO Y ARRANQUE
    ============================================================================ */
 
 function bootstrap() {
@@ -1655,6 +2312,7 @@ function bootstrap() {
   renderOverlay();
 
   const spaceScene = initSpaceScene();
+  const handLController = initHandLPointerTracking();
 
   // Cierre del panel y del visor Lightbox
   dom.drawerCloseBtn.addEventListener('click', () => clearPlanetSelection(true));
@@ -1671,7 +2329,13 @@ function bootstrap() {
 
   const syncAllResponsiveState = () => {
     const prevLandscapeFit = state.viewport.isDesktopOrTabletLandscape;
+    const prevIsVertical = state.viewport.isVertical;
     state.viewport = getViewportFlags();
+
+    if (prevIsVertical !== state.viewport.isVertical) {
+      handLController.resetHandL();
+      handRController.reset();
+    }
 
     renderOverlay();
     syncDrawerShell();
