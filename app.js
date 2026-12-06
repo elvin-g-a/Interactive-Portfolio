@@ -14,8 +14,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    ============================================================================ */
 
 const ASSETS = {
-  overlayHorizontal: './assets/overlays/viewport-horizontal-2.webp',
-  overlayVertical: './assets/overlays/viewport-vertical-2.webp',
+  overlayHorizontal: './assets/overlays/viewport-horizontal.webp',
+  overlayVertical: './assets/overlays/viewport-vertical.webp',
   starryskyHorizontal: './assets/overlays/starrysky_horizontal.webp',
   starryskyVertical: './assets/overlays/starrysky_vertical.webp',
   charBodyHorizontal: './assets/overlays/hchr_body.webp',
@@ -59,7 +59,8 @@ const ASSETS = {
 };
 
 /**
- * Catálogo de los 5 planetas interactivos (Modelos 2.0 cargados desde Wix CDN).
+ * Catálogo de los 5 planetas interactivos organizados en sistema solar.
+ * Introducción (Saturno) ocupa el centro y los demás orbitan a su alrededor.
  * Nombres de sección: Introduccion, Juegos, Galeria, Biografia, Contactos.
  */
 const PLANETS = [
@@ -68,11 +69,10 @@ const PLANETS = [
     section: 'Introduccion',
     name: 'Introducción',
     color: '#D8C39D',
-    radius: 0.72,
-    screenX: 0.4948,
-    screenY: 0.4741,
-    verticalScreenX: 0.3912,
-    verticalScreenY: 0.4953,
+    radius: 0.75,
+    orbitRadius: 0,
+    orbitAngle: 0,
+    orbitSpeed: 0,
     hasRings: true,
     chapterNumber: 1,
     modelUrl: './assets/models/saturn.glb'
@@ -82,11 +82,10 @@ const PLANETS = [
     section: 'Juegos',
     name: 'Juegos',
     color: '#4A90E2',
-    radius: 0.66,
-    screenX: 0.7258,
-    screenY: 0.3199,
-    verticalScreenX: 0.6894,
-    verticalScreenY: 0.3302,
+    radius: 0.67,
+    orbitRadius: 2.22,
+    orbitAngle: -Math.PI * 0.18,
+    orbitSpeed: -0.052,
     hasRings: true,
     chapterNumber: 2,
     modelUrl: './assets/models/earth.glb'
@@ -96,11 +95,10 @@ const PLANETS = [
     section: 'Galeria',
     name: 'Galería',
     color: '#A0A0A0',
-    radius: 0.63,
-    screenX: 0.2529,
-    screenY: 0.3157,
-    verticalScreenX: 0.3458,
-    verticalScreenY: 0.2104,
+    radius: 0.55,
+    orbitRadius: 1.50,
+    orbitAngle: -Math.PI * 0.78,
+    orbitSpeed: -0.075,
     hasRings: false,
     chapterNumber: 3,
     modelUrl: './assets/models/moon.glb'
@@ -110,11 +108,10 @@ const PLANETS = [
     section: 'Biografia',
     name: 'Biografía',
     color: '#41729F',
-    radius: 0.65,
-    screenX: 0.2529,
-    screenY: 0.6810,
-    verticalScreenX: 0.3505,
-    verticalScreenY: 0.7823,
+    radius: 0.50,
+    orbitRadius: 2.94,
+    orbitAngle: Math.PI * 0.78,
+    orbitSpeed: -0.038,
     hasRings: false,
     chapterNumber: 4,
     modelUrl: './assets/models/neptune.glb'
@@ -124,11 +121,10 @@ const PLANETS = [
     section: 'Contactos',
     name: 'Contactos',
     color: '#E06D53',
-    radius: 0.68,
-    screenX: 0.7294,
-    screenY: 0.6810,
-    verticalScreenX: 0.6653,
-    verticalScreenY: 0.6688,
+    radius: 0.45,
+    orbitRadius: 3.66,
+    orbitAngle: Math.PI * 0.18,
+    orbitSpeed: -0.028,
     hasRings: false,
     chapterNumber: 5,
     modelUrl: './assets/models/mars.glb'
@@ -163,7 +159,6 @@ const PORTFOLIO_CONTENT = {
     instagramUrl: 'https://www.instagram.com/elvinga.sgx'
   },
   Galeria: {
-    heading: 'Exhibición de Arte',
     description: 'Archivo visual de arte conceptual y diseño de interfaz. Selecciona cualquier obra para verla ampliada en pantalla.'
   }
 };
@@ -1329,6 +1324,7 @@ function syncDrawerShell() {
   }
 
   dom.drawer.hidden = false;
+  dom.drawer.classList.toggle('planet-drawer--introduccion', planet.section === 'Introduccion');
   dom.drawer.classList.toggle('planet-drawer--contactos', planet.section === 'Contactos');
   dom.drawer.classList.toggle(
     'planet-drawer--mobile-portrait',
@@ -1441,6 +1437,8 @@ function initSpaceScene() {
   const _desiredLookTarget = HOME_LOOK_TARGET.clone();
   const _axisWorldPos = new THREE.Vector3();
   const _camSpacePos = new THREE.Vector3();
+  const _orbitPos = new THREE.Vector3();
+  const _projectedPos = new THREE.Vector3();
   let currentSkyOriginX = 50;
   let currentSkyOriginY = 50;
   let currentSkyPanX = 0;
@@ -1566,7 +1564,30 @@ function initSpaceScene() {
   });
   scene.add(new THREE.Points(starGeo, starMat));
 
-  // Sistema de 5 planetas 3D cargados directamente desde Wix CDN con reintento
+  // Sistema solar de 5 planetas (Introducción en el centro + 4 órbitas wireframe)
+  const MAX_ORBIT_RADIUS = Math.max(...PLANETS.map((planet) => planet.orbitRadius), 1);
+  const ORBIT_SEGMENTS = 128;
+  const ORBIT_BASE_OPACITY = 0.26;
+  const ORBIT_HOVER_OPACITY = 0.58;
+  const ORBIT_SELECT_OPACITY = 0.74;
+  const ORBIT_ACCENT_COLOR = new THREE.Color(0x51E6C4);
+
+  const solarSystemGroup = new THREE.Group();
+  scene.add(solarSystemGroup);
+
+  const orbitCircleGeo = (() => {
+    const positions = new Float32Array(ORBIT_SEGMENTS * 3);
+    for (let i = 0; i < ORBIT_SEGMENTS; i++) {
+      const theta = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+      positions[i * 3] = Math.cos(theta);
+      positions[i * 3 + 1] = 0;
+      positions[i * 3 + 2] = Math.sin(theta);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return geo;
+  })();
+
   const planetItems = [];
   const planetById = new Map();
   const hitTargets = [];
@@ -1590,7 +1611,7 @@ function initSpaceScene() {
     const group = new THREE.Group();
 
     // Esfera de colisión invisible para raycasting rápido y preciso
-    const hitRadius = planet.radius * (planet.hasRings ? 1.45 : 1.15);
+    const hitRadius = planet.radius * (planet.hasRings ? 1.45 : 1.22);
     const hitMesh = new THREE.Mesh(
       new THREE.SphereGeometry(hitRadius, 16, 16),
       new THREE.MeshBasicMaterial({
@@ -1619,11 +1640,31 @@ function initSpaceScene() {
 
     scene.add(group);
 
+    let orbitLine = null;
+    let orbitMaterial = null;
+    if (planet.orbitRadius > 0) {
+      const orbitColor = ORBIT_ACCENT_COLOR.clone().lerp(new THREE.Color(planet.color), 0.25);
+      orbitMaterial = new THREE.LineBasicMaterial({
+        color: orbitColor,
+        transparent: true,
+        opacity: ORBIT_BASE_OPACITY,
+        depthWrite: false,
+        fog: false
+      });
+      orbitLine = new THREE.LineLoop(orbitCircleGeo, orbitMaterial);
+      orbitLine.scale.setScalar(planet.orbitRadius);
+      orbitLine.renderOrder = -1;
+      solarSystemGroup.add(orbitLine);
+    }
+
     const item = {
       group,
       hitMesh,
       rotAxis: defaultRotAxis,
       planet,
+      orbitLine,
+      orbitMaterial,
+      orbitAngle: planet.orbitAngle || 0,
       baseScale: 1.0
     };
     planetItems.push(item);
@@ -1663,12 +1704,31 @@ function initSpaceScene() {
         });
       })
       .catch((error) => {
-        console.warn(`No se pudo cargar el modelo 3D de ${planet.name} desde Wix:`, error);
+        console.warn(`No se pudo cargar el modelo 3D de ${planet.name}:`, error);
       });
   });
 
-  // Posicionamiento estático de planetas sincronizado con cada formato de overlay
+  // Posicionamiento orbital sincronizado con el cristal CRT en cada formato
   const PLANE_DEPTH = 8.0;
+  let orbitLayoutScale = 1.0;
+  let orbitTimeScale = reducedMotionMq.matches ? 0 : 1;
+
+  const syncPlanetOrbitPositions = () => {
+    planetItems.forEach((item) => {
+      const r = item.planet.orbitRadius * orbitLayoutScale;
+      if (r > 0) {
+        _orbitPos.set(
+          Math.cos(item.orbitAngle) * r,
+          0,
+          Math.sin(item.orbitAngle) * r
+        );
+      } else {
+        _orbitPos.set(0, 0, 0);
+      }
+      _orbitPos.applyMatrix4(solarSystemGroup.matrixWorld);
+      item.group.position.copy(_orbitPos);
+    });
+  };
 
   const updateStaticPlanetLayout = () => {
     const { width: vw, height: vh } = getSafeDimensions();
@@ -1681,65 +1741,103 @@ function initSpaceScene() {
     const halfWidth = halfHeight * safeAspect;
     const { isVertical, isTabletLandscape } = state.viewport;
 
+    let glassLeftPx;
+    let glassRightPx;
+    let glassTopPx;
+    let glassBottomPx;
+    let centerPxX;
+    let centerPxY;
+    let tiltRad;
+    let rollRad;
+
     if (isVertical) {
-      const minFullVerticalCrtAspect = 960 / 1920;
-      const refFrameWidth =
-        vw >= vh * minFullVerticalCrtAspect ? vh * (1080 / 1920) : vw * (1080 / 960);
-      const responsiveScale = THREE.MathUtils.clamp(refFrameWidth / vh, 0.44, 0.5625);
+      const overlayScale = vh / 1920;
+      const rawGlassLeftPx = 141 * overlayScale;
+      const rawGlassRightPx = 938 * overlayScale;
+      const rawGlassTopPx = 165 * overlayScale;
+      const rawGlassBottomPx = 1754 * overlayScale;
 
-      planetItems.forEach((item) => {
-        const screenFracX = (item.planet.verticalScreenX * refFrameWidth) / vw;
-        const screenFracY = item.planet.verticalScreenY;
-        const ndcX = screenFracX * 2 - 1;
-        const ndcY = 1 - screenFracY * 2;
+      // Ajuste fino opcional (en píxeles del arte vertical 1920x1920):
+      // +X mueve a la derecha, -X a la izquierda | +Y mueve abajo, -Y arriba
+      const verticalOffsetX = -60;
+      const verticalOffsetY = 0;
 
-        _camSpacePos.set(ndcX * halfWidth, ndcY * halfHeight, -PLANE_DEPTH);
-        _camSpacePos.applyMatrix4(homeCamera.matrixWorld);
+      // Límites visibles para calcular el tamaño de las órbitas sin chocar con el personaje
+      glassLeftPx = Math.max(12, rawGlassLeftPx);
+      glassRightPx = Math.min(vw - 12, rawGlassRightPx);
+      glassTopPx = rawGlassTopPx;
+      glassBottomPx = 1620 * overlayScale;
 
-        item.group.position.copy(_camSpacePos);
-        item.baseScale = responsiveScale;
-        const activeFactor = state.selectedPlanet?.id === item.planet.id ? 1.14 : 1.0;
-        item.group.scale.setScalar(responsiveScale * activeFactor);
-      });
-    } else if (isTabletLandscape) {
-      const frameWidth = vh * (16 / 9);
-      const frameOffsetX = (vw - frameWidth) * 0.5;
-      const responsiveScale = THREE.MathUtils.clamp(vw / vh / (16 / 9), 0.84, 1.0);
+      // Centro real del cristal CRT vertical (evita el corrimiento hacia arriba e izquierda)
+      centerPxX = (rawGlassLeftPx + rawGlassRightPx) * 0.5 + verticalOffsetX * overlayScale;
+      centerPxY = (rawGlassTopPx + rawGlassBottomPx) * 0.5 + verticalOffsetY * overlayScale;
 
-      planetItems.forEach((item) => {
-        const screenFracX = (frameOffsetX + item.planet.screenX * frameWidth) / vw;
-        const screenFracY = item.planet.screenY;
-        const ndcX = screenFracX * 2 - 1;
-        const ndcY = 1 - screenFracY * 2;
-
-        _camSpacePos.set(ndcX * halfWidth, ndcY * halfHeight, -PLANE_DEPTH);
-        _camSpacePos.applyMatrix4(homeCamera.matrixWorld);
-
-        item.group.position.copy(_camSpacePos);
-        item.baseScale = responsiveScale;
-        const activeFactor = state.selectedPlanet?.id === item.planet.id ? 1.14 : 1.0;
-        item.group.scale.setScalar(responsiveScale * activeFactor);
-      });
+      tiltRad = 0.46;
+      rollRad = Math.PI * 0.5;
     } else {
-      const minFullCrtAspect = 1560 / 1080;
-      const refFrameWidth = vw >= vh * minFullCrtAspect ? vh * (16 / 9) : vw * (1920 / 1560);
-      const responsiveScale = THREE.MathUtils.clamp(refFrameWidth / vh / (16 / 9), 0.68, 1.0);
-
-      planetItems.forEach((item) => {
-        const screenFracX = (item.planet.screenX * refFrameWidth) / vw;
-        const screenFracY = item.planet.screenY;
-        const ndcX = screenFracX * 2 - 1;
-        const ndcY = 1 - screenFracY * 2;
-
-        _camSpacePos.set(ndcX * halfWidth, ndcY * halfHeight, -PLANE_DEPTH);
-        _camSpacePos.applyMatrix4(homeCamera.matrixWorld);
-
-        item.group.position.copy(_camSpacePos);
-        item.baseScale = responsiveScale;
-        const activeFactor = state.selectedPlanet?.id === item.planet.id ? 1.14 : 1.0;
-        item.group.scale.setScalar(responsiveScale * activeFactor);
-      });
+      const overlayScale = vh / 1080;
+      const overlayOffsetX = isTabletLandscape ? vw * 0.5 - 960 * overlayScale : 0;
+      glassLeftPx = Math.max(24, 165 * overlayScale + overlayOffsetX);
+      glassRightPx = Math.min(vw - 24, 1754 * overlayScale + overlayOffsetX);
+      glassTopPx = 129 * overlayScale;
+      glassBottomPx = 810 * overlayScale;
+      centerPxX = (glassLeftPx + glassRightPx) * 0.5;
+      centerPxY = (glassTopPx + glassBottomPx) * 0.5;
+      tiltRad = 0.44;
+      rollRad = 0;
     }
+
+    const centerFracX = centerPxX / vw;
+    const centerFracY = centerPxY / vh;
+    const ndcX = centerFracX * 2 - 1;
+    const ndcY = 1 - centerFracY * 2;
+
+    _camSpacePos.set(ndcX * halfWidth, ndcY * halfHeight, -PLANE_DEPTH);
+    _camSpacePos.applyMatrix4(homeCamera.matrixWorld);
+    solarSystemGroup.position.copy(_camSpacePos);
+
+    solarSystemGroup.quaternion.copy(homeCamera.quaternion);
+    if (rollRad !== 0) {
+      solarSystemGroup.rotateZ(rollRad);
+    }
+    solarSystemGroup.rotateX(tiltRad);
+    solarSystemGroup.updateMatrixWorld(true);
+
+    const usableHalfW = Math.max((((glassRightPx - glassLeftPx) * 0.5) / vw) * (halfWidth * 2), 0.5);
+    const usableHalfH = Math.max((((glassBottomPx - glassTopPx) * 0.5) / vh) * (halfHeight * 2), 0.5);
+    const planetPad = isVertical ? Math.max(0.24, Math.min(0.34, usableHalfW * 0.25)) : 0.46;
+    const availHalfW = Math.max(usableHalfW - planetPad, 0.32);
+    const availHalfH = Math.max(usableHalfH - planetPad, 0.32);
+
+    const sinTilt = Math.sin(tiltRad);
+    const cosRoll = Math.cos(rollRad);
+    const sinRoll = Math.sin(rollRad);
+    const unitHalfW = Math.hypot(cosRoll, sinTilt * sinRoll);
+    const unitHalfH = Math.hypot(sinRoll, sinTilt * cosRoll);
+
+    orbitLayoutScale = THREE.MathUtils.clamp(
+      Math.min(
+        availHalfW / (MAX_ORBIT_RADIUS * unitHalfW),
+        availHalfH / (MAX_ORBIT_RADIUS * unitHalfH)
+      ),
+      0.18,
+      1.08
+    );
+
+    const basePlanetScale = isVertical
+      ? THREE.MathUtils.clamp(orbitLayoutScale * 0.72, 0.26, 0.46)
+      : THREE.MathUtils.clamp(orbitLayoutScale * 0.72, 0.46, 0.70);
+
+    planetItems.forEach((item) => {
+      if (item.orbitLine) {
+        item.orbitLine.scale.setScalar(item.planet.orbitRadius * orbitLayoutScale);
+      }
+      item.baseScale = basePlanetScale;
+      const activeFactor = state.selectedPlanet?.id === item.planet.id ? 1.14 : 1.0;
+      item.group.scale.setScalar(basePlanetScale * activeFactor);
+    });
+
+    syncPlanetOrbitPositions();
   };
 
   updateStaticPlanetLayout();
@@ -1856,12 +1954,19 @@ function initSpaceScene() {
     const rawDelta = clock.getDelta();
     const delta = Number.isFinite(rawDelta) ? Math.min(Math.max(rawDelta, 0), 0.1) : 0.016;
 
-    // Rotación dextrorsa (sentido horario) sobre rotation_axis + escala táctil
+    // Rotación dextrorsa + traslación orbital continua + intensidad de anillos wireframe
+    const targetOrbitTimeScale = reducedMotionMq.matches ? 0 : 1;
+    orbitTimeScale = THREE.MathUtils.damp(orbitTimeScale, targetOrbitTimeScale, 5.5, delta);
+
     planetItems.forEach((item) => {
-      const { group, rotAxis, planet, baseScale } = item;
+      const { group, rotAxis, planet, baseScale, orbitMaterial } = item;
 
       if (rotAxis) {
         rotAxis.rotateY(-SPIN_RAD_PER_SEC * delta);
+      }
+
+      if (planet.orbitRadius > 0 && orbitTimeScale > 0.0005) {
+        item.orbitAngle += planet.orbitSpeed * orbitTimeScale * delta;
       }
 
       const isSelected = state.selectedPlanet?.id === planet.id;
@@ -1874,12 +1979,25 @@ function initSpaceScene() {
           : targetScale;
 
       group.scale.setScalar(nextScale);
+
+      if (orbitMaterial) {
+        const targetOrbitOpacity = isSelected
+          ? ORBIT_SELECT_OPACITY
+          : isHovered
+            ? ORBIT_HOVER_OPACITY
+            : ORBIT_BASE_OPACITY;
+        orbitMaterial.opacity = THREE.MathUtils.damp(orbitMaterial.opacity, targetOrbitOpacity, 7, delta);
+      }
     });
+
+    syncPlanetOrbitPositions();
 
     // Encuadre cinematográfico hacia el planeta seleccionado
     const selectedItem = state.selectedPlanet ? planetById.get(state.selectedPlanet.id) : null;
     let skyTargetPanX = 0;
     let skyTargetPanY = 0;
+    let skyOriginTargetX = 50;
+    let skyOriginTargetY = 50;
 
     if (selectedItem) {
       selectedItem.group.updateMatrixWorld(true);
@@ -1977,7 +2095,7 @@ function initSpaceScene() {
       const minHalfHVert = vertWorldRadius / (2 * maxVertScreenRadius);
       const minHalfHHoriz = horizWorldRadius / (2 * maxHorizScreenRadius * aspect);
       const zoomDist = Math.min(
-        Math.max(minHalfHVert / tanHalfFov, minHalfHHoriz / tanHalfFov, 2.5),
+        Math.max(minHalfHVert / tanHalfFov, minHalfHHoriz / tanHalfFov, 1.85),
         maxZoomDist
       );
 
@@ -1994,21 +2112,26 @@ function initSpaceScene() {
       _desiredCamPos.copy(_desiredLookTarget).addScaledVector(_homeBack, zoomDist);
 
       const frameWidth = isVertical ? vh * (1080 / 1920) : vh * (16 / 9);
-      const skyOffsetX = isVertical
+      const skyHomeOffsetX = !isVertical && isTabletLandscape ? vw * 0.5 - frameWidth * 0.5 : 0;
+      const skyShiftedOffsetX = isVertical
         ? isMobileOnly
           ? -MOBILE_SELECTED_OVERLAY_SHIFT_PX * (vh / 1920)
           : 0
-        : isTabletLandscape
-          ? vw * 0.5 - frameWidth * 0.5
-          : 0;
-      const homePlanetFracX = isVertical
-        ? selectedItem.planet.verticalScreenX
-        : selectedItem.planet.screenX;
-      const homePlanetFracY = isVertical
-        ? selectedItem.planet.verticalScreenY
-        : selectedItem.planet.screenY;
-      const framedPlanetFracX = (targetScreenX * vw - skyOffsetX) / Math.max(frameWidth, 1);
+        : skyHomeOffsetX;
 
+      _projectedPos.copy(_axisWorldPos).project(homeCamera);
+      const homeScreenFracX = (_projectedPos.x + 1) * 0.5;
+      const homeScreenFracY = (1 - _projectedPos.y) * 0.5;
+      const homePlanetFracX = THREE.MathUtils.clamp(
+        (homeScreenFracX * vw - skyHomeOffsetX) / Math.max(frameWidth, 1),
+        0.05,
+        0.95
+      );
+      const homePlanetFracY = THREE.MathUtils.clamp(homeScreenFracY, 0.05, 0.95);
+      const framedPlanetFracX = (targetScreenX * vw - skyShiftedOffsetX) / Math.max(frameWidth, 1);
+
+      skyOriginTargetX = homePlanetFracX * 100;
+      skyOriginTargetY = homePlanetFracY * 100;
       skyTargetPanX = (framedPlanetFracX - homePlanetFracX) * 100 * SKY_PAN_PARALLAX;
       skyTargetPanY = (targetScreenY - homePlanetFracY) * 100 * SKY_PAN_PARALLAX;
     } else {
@@ -2046,16 +2169,8 @@ function initSpaceScene() {
           skyImgEl.style.transform = lastSkyScaleStr;
         }
       } else {
-        const targetOriginX = selectedItem
-          ? (state.viewport.isVertical
-              ? selectedItem.planet.verticalScreenX
-              : selectedItem.planet.screenX) * 100
-          : 50;
-        const targetOriginY = selectedItem
-          ? (state.viewport.isVertical
-              ? selectedItem.planet.verticalScreenY
-              : selectedItem.planet.screenY) * 100
-          : 50;
+        const targetOriginX = skyOriginTargetX;
+        const targetOriginY = skyOriginTargetY;
 
         currentSkyOriginX = THREE.MathUtils.damp(
           currentSkyOriginX,
